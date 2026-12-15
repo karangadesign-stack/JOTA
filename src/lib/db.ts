@@ -25,15 +25,20 @@ const SCHEMA = [
 ];
 
 async function preparar(): Promise<Client> {
-  const url = process.env.DATABASE_URL;
-  if (!url) mkdirSync("dados", { recursive: true });
-  const db = createClient({ url: url || "file:dados/jota-auto.db", authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+  // TURSO_* são os nomes que a integração do Turso cria sozinha na Vercel.
+  const url = process.env.DATABASE_URL || process.env.TURSO_DATABASE_URL;
+  const authToken = process.env.DATABASE_AUTH_TOKEN || process.env.TURSO_AUTH_TOKEN || undefined;
+  // A Vercel só deixa gravar em /tmp, que é apagado a qualquer momento: sem banco, o site abre só com os exemplos.
+  const temporario = !url && !!process.env.VERCEL;
+  if (!url && !temporario) mkdirSync("dados", { recursive: true });
+  const db = createClient({ url: url || (temporario ? "file:/tmp/jota-auto.db" : "file:dados/jota-auto.db"), authToken });
   await db.batch(SCHEMA, "write");
 
   const admins = await db.execute("SELECT 1 FROM administradores LIMIT 1");
   const usuario = process.env.ADMIN_USUARIO?.trim().toLowerCase();
   const senha = process.env.ADMIN_SENHA;
-  if (!admins.rows.length && usuario && senha) {
+  // Sem banco permanente o painel fica fechado, para ninguém cadastrar algo que vai sumir.
+  if (!temporario && !admins.rows.length && usuario && senha) {
     await db.execute({
       sql: "INSERT OR IGNORE INTO administradores (id, usuario, senha) VALUES (?, ?, ?)",
       args: ["principal", usuario, await hashSenha(senha)],
