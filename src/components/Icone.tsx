@@ -12,6 +12,8 @@ const TRACOS = {
   site: <path d="M14 4h6v6m0-6-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />,
   pausar: <path d="M8 5v14M16 5v14" strokeWidth="2.6" />,
   tocar: <path d="M8 5v14l11-7Z" fill="currentColor" />,
+  cadeado: <><rect x="5" y="11" width="14" height="9.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  arquivo: <path d="M14 3H6v18h12V7l-4-4Zm0 0v4h4" />,
   mais: <path d="M12 5v14M5 12h14" />,
   lixo: <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7" />,
   compartilhar: <path d="M12 15V4m-4 4 4-4 4 4M6 12H5v8h14v-8h-1" />,

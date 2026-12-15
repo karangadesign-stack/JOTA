@@ -18,6 +18,12 @@ export type Veiculo = {
   opcionais: string[]; descricao: string; mensagem: string; status: Status; destaque: boolean; exemplo: boolean; fotos: Foto[];
 };
 
+export type Documento = { id: string; nome: string; tamanho: number };
+/** Só para o administrador. Fica fora de Veiculo de propósito. Valores em centavos. */
+export type DadosPrivados = { custo: number | null; observacoes: string; gastos: { data: string; descricao: string; valor: number }[]; documentos: Documento[] };
+export const DOCUMENTO_MAX = 20 * 1024 * 1024;
+export const DOCUMENTO_PARTE = 2 * 1024 * 1024;
+
 const anoMax = new Date().getFullYear() + 2;
 const texto = (max: number) => z.string().trim().max(max, `Use no máximo ${max} caracteres.`);
 export const VARIAVEIS = ["{veiculo}", "{marca}", "{modelo}", "{versao}", "{ano}", "{preco}", "{link}"] as const;
@@ -39,6 +45,10 @@ export const esquemaVeiculo = z.object({
   opcionais: z.array(texto(60)).max(60), descricao: texto(3000), mensagem: texto(600).refine(semErroDeVariavel, avisoVariavel),
   status: z.enum(STATUS), destaque: z.boolean(),
 });
+
+const valor = z.number({ error: "Informe o valor." }).int().min(0).max(10_000_000_000, "Confira o valor.");
+export const esquemaPrivado = z.object({ custo: valor.nullable(), observacoes: texto(5000) });
+export const esquemaGasto = z.object({ data: z.union([z.literal(""), z.iso.date()], "Confira a data."), descricao: texto(120).min(1, "Informe o serviço."), valor });
 
 const cor = z.string().regex(/^#[0-9a-f]{6}$/i, "Use uma cor no formato #00E0CF.");
 export const esquemaConfig = z.object({

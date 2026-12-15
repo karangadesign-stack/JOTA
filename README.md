@@ -16,7 +16,7 @@ npm run dev
 
 Abra http://localhost:3000. Na primeira vez, o comando cria o arquivo `.env.local` com o usuário e uma senha aleatória para o painel. Troque a senha em **Conta**.
 
-O banco e as fotos ficam em `dados/`. Para fazer uma cópia de segurança, pare o site e copie essa pasta.
+O banco, as fotos e os documentos ficam em `dados/`. Para fazer uma cópia de segurança, pare o site e copie essa pasta.
 
 ## Publicar
 
@@ -29,6 +29,10 @@ Configure estas variáveis na hospedagem (veja `.env.example`):
 | `DATABASE_URL` e `DATABASE_AUTH_TOKEN` | Banco Turso, se a hospedagem não guardar arquivos (caso da Vercel) |
 
 Em servidor próprio (VPS), o arquivo local em `dados/` basta: `npm run build` e `npm start`.
+
+## Dados privados
+
+Valor de compra, gastos, documentos e observações de cada veículo só aparecem no painel. Ficam em tabelas separadas, lidas apenas por `src/lib/privado.ts`, e os documentos só abrem com a sessão do painel ativa. Não importe esse arquivo em páginas públicas.
 
 ## Onde fica cada coisa
 

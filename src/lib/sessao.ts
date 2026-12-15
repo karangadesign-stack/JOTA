@@ -27,6 +27,15 @@ export async function exigirAdmin() {
   return (await getAdmin()) ?? redirect("/admin/entrar");
 }
 
+/** Protege as rotas de envio de arquivos: só o próprio site e só com o painel aberto. */
+export async function barrarEnvio(req: Request): Promise<Response | null> {
+  const origem = req.headers.get("origin");
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+  if (!origem || !URL.canParse(origem) || new URL(origem).host !== host) return Response.json({ erro: "Origem não permitida." }, { status: 403 });
+  if (!(await getAdmin())) return Response.json({ erro: "Sua sessão terminou. Entre de novo." }, { status: 401 });
+  return null;
+}
+
 async function abrirSessao(adminId: string) {
   const token = randomBytes(32).toString("base64url");
   const db = await getDb();

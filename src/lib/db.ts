@@ -18,6 +18,13 @@ const SCHEMA = [
     id TEXT PRIMARY KEY, grande BLOB NOT NULL, pequena BLOB NOT NULL, largura INTEGER NOT NULL, altura INTEGER NOT NULL, criado_em INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS veiculo_fotos (
     veiculo_id TEXT NOT NULL, midia_id TEXT NOT NULL, posicao INTEGER NOT NULL, PRIMARY KEY (veiculo_id, midia_id))`,
+  // Dados que só o administrador vê. Lidos apenas por lib/privado.ts.
+  `CREATE TABLE IF NOT EXISTS veiculo_privado (veiculo_id TEXT PRIMARY KEY, custo INTEGER, observacoes TEXT NOT NULL DEFAULT '')`,
+  `CREATE TABLE IF NOT EXISTS veiculo_gastos (
+    veiculo_id TEXT NOT NULL, posicao INTEGER NOT NULL, data TEXT NOT NULL DEFAULT '', descricao TEXT NOT NULL, valor INTEGER NOT NULL, PRIMARY KEY (veiculo_id, posicao))`,
+  `CREATE TABLE IF NOT EXISTS documentos (
+    id TEXT PRIMARY KEY, veiculo_id TEXT, nome TEXT NOT NULL, tipo TEXT NOT NULL, tamanho INTEGER NOT NULL, partes INTEGER NOT NULL, criado_em INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS documento_partes (documento_id TEXT NOT NULL, parte INTEGER NOT NULL, dados BLOB NOT NULL, PRIMARY KEY (documento_id, parte))`,
   `CREATE TABLE IF NOT EXISTS administradores (id TEXT PRIMARY KEY, usuario TEXT NOT NULL UNIQUE, senha TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS sessoes (token TEXT PRIMARY KEY, admin_id TEXT NOT NULL, expira_em INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS tentativas (chave TEXT NOT NULL, em INTEGER NOT NULL)`,

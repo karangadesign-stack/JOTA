@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getConfig, listarTodos } from "@/lib/dados";
 import { getDb } from "@/lib/db";
-import { criaSlug, nomeVeiculo, normalizaInstagram, normalizaWhatsapp, soDigitos } from "@/lib/formato";
+import { criaSlug, lerPreco, nomeVeiculo, normalizaInstagram, normalizaWhatsapp, soDigitos } from "@/lib/formato";
+import { apagarPrivado, gravarPrivado, limparDocumentosSoltos } from "@/lib/privado";
 import { entrar, exigirAdmin, sair, trocarSenha } from "@/lib/sessao";
-import { esquemaConfig, esquemaVeiculo, STATUS, type Config } from "@/lib/tipos";
+import { esquemaConfig, esquemaGasto, esquemaPrivado, esquemaVeiculo, STATUS, type Config } from "@/lib/tipos";
 
 export type Retorno = { ok?: string; erro?: string; campos?: Record<string, string> } | null;
 const txt = (f: FormData, k: string) => String(f.get(k) ?? "");
@@ -34,15 +35,6 @@ export async function acaoSenha(_: Retorno, f: FormData): Promise<Retorno> {
   return erro ? { erro, campos: { atual: erro } } : { ok: "Senha trocada. Os outros aparelhos foram desconectados." };
 }
 
-/** "134.900", "134.900,50", "R$ 134900" e "134900.50" viram centavos. Vazio = sob consulta. */
-function lerPreco(s: string): number | null {
-  const l = s.replace(/[^\d.,]/g, "");
-  if (!l) return null;
-  const decimal = l.match(/[.,](\d{1,2})$/);
-  const inteiro = soDigitos(decimal ? l.slice(0, -decimal[0].length) : l);
-  return Number(inteiro || 0) * 100 + (decimal ? Number(decimal[1].padEnd(2, "0")) : 0);
-}
-
 /** Apaga fotos que não pertencem a nada há mais de um dia. A folga protege formulários ainda abertos. */
 async function limparFotosSoltas() {
   const c = await getConfig();
@@ -50,6 +42,22 @@ async function limparFotosSoltas() {
     sql: "DELETE FROM midias WHERE criado_em < ? AND id <> ? AND id NOT IN (SELECT midia_id FROM veiculo_fotos)",
     args: [Date.now() - 86_400_000, c.aparencia.capa],
   });
+}
+
+/** Lê a parte do formulário que só o administrador vê. Linhas de gasto em branco são ignoradas. */
+function lerPrivadoDoFormulario(f: FormData) {
+  const campos: Record<string, string> = {};
+  const geral = esquemaPrivado.safeParse({ custo: lerPreco(txt(f, "custo")), observacoes: txt(f, "observacoes") });
+  if (!geral.success) for (const i of geral.error.issues) campos[String(i.path[0])] ??= i.message;
+  const gastos = [];
+  for (let n = 0; n < 200 && f.has(`gasto-${n}-descricao`); n++) {
+    const [data, descricao, valor] = ["data", "descricao", "valor"].map((k) => txt(f, `gasto-${n}-${k}`).trim());
+    if (!data && !descricao && !valor) continue;
+    const r = esquemaGasto.safeParse({ data, descricao, valor: lerPreco(valor) });
+    if (r.success) gastos.push(r.data);
+    else for (const i of r.error.issues) campos[`gasto-${n}-${String(i.path[0])}`] ??= i.message;
+  }
+  return { campos, dados: geral.success ? { ...geral.data, gastos } : null };
 }
 
 export async function acaoSalvarVeiculo(id: string | null, _: Retorno, f: FormData): Promise<Retorno> {
@@ -61,7 +69,11 @@ export async function acaoSalvarVeiculo(id: string | null, _: Retorno, f: FormDa
     opcionais: [...new Set(txt(f, "opcionais").split("\n").map((s) => s.trim()).filter(Boolean))], descricao: txt(f, "descricao"),
     mensagem: txt(f, "mensagem"), status: txt(f, "status"), destaque: f.get("destaque") === "on",
   });
-  if (!r.success) return errosDe(r.error);
+  const privado = lerPrivadoDoFormulario(f);
+  if (!r.success || !privado.dados || Object.keys(privado.campos).length)
+    return { erro: "Confira os campos marcados.", campos: { ...privado.campos, ...(r.success ? {} : errosDe(r.error)?.campos) } };
+  if (f.has("enviandoDocumentos")) return { erro: "Espere o envio dos documentos terminar e salve de novo." };
+  const documentos = [...new Set(txt(f, "documentos").split(",").filter(Boolean))].slice(0, 100);
   const v = r.data;
   const fotos = [...new Set(txt(f, "fotos").split(",").filter(Boolean))].slice(0, 30);
   const db = await getDb();
@@ -83,7 +95,8 @@ export async function acaoSalvarVeiculo(id: string | null, _: Retorno, f: FormDa
   }
   await db.batch(
     [gravar, { sql: "DELETE FROM veiculo_fotos WHERE veiculo_id = ?", args: [vid] },
-      ...fotos.map((m, i) => ({ sql: "INSERT INTO veiculo_fotos (veiculo_id, midia_id, posicao) SELECT ?, id, ? FROM midias WHERE id = ?", args: [vid, i, m] }))],
+      ...fotos.map((m, i) => ({ sql: "INSERT INTO veiculo_fotos (veiculo_id, midia_id, posicao) SELECT ?, id, ? FROM midias WHERE id = ?", args: [vid, i, m] })),
+      ...gravarPrivado(vid, privado.dados, documentos), ...limparDocumentosSoltos()],
     "write",
   );
   await limparFotosSoltas();
@@ -100,6 +113,7 @@ export async function acaoStatus(id: string, status: string) {
 async function apagar(onde: string, args: string[]) {
   await (await getDb()).batch(
     [
+      ...apagarPrivado(onde, args),
       { sql: `DELETE FROM midias WHERE id IN (SELECT midia_id FROM veiculo_fotos WHERE veiculo_id IN (SELECT id FROM veiculos WHERE ${onde}))`, args },
       { sql: `DELETE FROM veiculo_fotos WHERE veiculo_id IN (SELECT id FROM veiculos WHERE ${onde})`, args },
       { sql: `DELETE FROM veiculos WHERE ${onde}`, args },

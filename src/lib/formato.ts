@@ -11,6 +11,18 @@ export const preco = (centavos: number | null) =>
 
 export const soDigitos = (s: string) => s.replace(/\D/g, "");
 
+/** "134.900", "134.900,50", "R$ 134900" e "134900.50" viram centavos. Vazio vira null. */
+export function lerPreco(s: string): number | null {
+  const l = s.replace(/[^\d.,]/g, "");
+  if (!l) return null;
+  const decimal = l.match(/[.,](\d{1,2})$/);
+  const inteiro = soDigitos(decimal ? l.slice(0, -decimal[0].length) : l);
+  return Number(inteiro || 0) * 100 + (decimal ? Number(decimal[1].padEnd(2, "0")) : 0);
+}
+/** Centavos de volta para o texto de um campo de formulário. */
+export const valorCampo = (centavos: number | null | undefined) =>
+  centavos == null ? "" : (centavos / 100).toLocaleString("pt-BR", { minimumFractionDigits: centavos % 100 ? 2 : 0 });
+
 /** Aceita "(98) 98404-4371", "98 984044371" ou "+55 98..." e devolve 5598984044371. */
 export function normalizaWhatsapp(s: string) {
   const internacional = s.trim().startsWith("+");
