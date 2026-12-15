@@ -10,6 +10,8 @@ const TRACOS = {
   ajustes: <><path d="M4 7h9m5 0h2M4 17h2m5 0h9" /><circle cx="15.500" cy="7" r="2.500" /><circle cx="8.500" cy="17" r="2.500" /></>,
   conta: <><circle cx="12" cy="8" r="4" /><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500" /></>,
   site: <path d="M14 4h6v6m0-6-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" />,
+  pausar: <path d="M8 5v14M16 5v14" strokeWidth="2.6" />,
+  tocar: <path d="M8 5v14l11-7Z" fill="currentColor" />,
   mais: <path d="M12 5v14M5 12h14" />,
   lixo: <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7" />,
   compartilhar: <path d="M12 15V4m-4 4 4-4 4 4M6 12H5v8h14v-8h-1" />,

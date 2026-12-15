@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Cartao } from "@/components/Cartao";
 import { Icone } from "@/components/Icone";
 import { Silhueta } from "@/components/Silhueta";
+import { SlideCapa } from "@/components/SlideCapa";
 import { paraCartao } from "@/lib/cartoes";
 import { getConfig, listarPublicos, SITE } from "@/lib/dados";
 import { linkGeral, mensagemVeiculo, telefoneLegivel } from "@/lib/formato";
@@ -13,20 +14,23 @@ export default async function Inicio() {
   const destaques = aVenda.filter((v) => v.destaque).slice(0, 5);
   const vitrine = destaques.length ? destaques : aVenda.slice(0, 3);
   const exemplo = vitrine[0];
+  // Só os disponíveis (sem reservados nem vendidos), com os que já têm foto na frente.
+  const slides = veiculos.filter((v) => v.status === "disponivel").sort((x, y) => Number(y.fotos.length > 0) - Number(x.fotos.length > 0));
   const zap = linkGeral(c);
   return (
     <main id="conteudo">
-      <section className="capa" data-foto={!!a.capa}>
+      <section className="capa" data-foto={!!a.capa} data-slide={slides.length > 0}>
         <div className="capa-plano">
           {a.capa ? <img src={`/midia/${a.capa}`} alt="" fetchPriority="high" /> : <img className="capa-anel" src="/brand/simbolo-escuro.svg" alt="" />}
         </div>
         <div className="capa-faixa" aria-hidden="true" />
-        {!a.capa && <Silhueta tipo="SUV" className="capa-carro" />}
+        {!slides.length && !a.capa && <Silhueta tipo="SUV" className="capa-carro" />}
         <div className="miolo capa-conteudo">
           <picture className="capa-logo">
             <source media="(min-width: 900px)" srcSet={`/brand/logo-${a.tema === "escuro" ? "escuro" : "claro"}.svg`} />
             <img src="/brand/logo-escuro.svg" alt="Jota Auto" width={218} height={66} />
           </picture>
+          {slides.length > 0 && <SlideCapa itens={slides.map((v) => paraCartao(v, c))} />}
           <div className="capa-texto">
             {a.boasVindas && <p className="capa-ola">{a.boasVindas}</p>}
             <h1><strong>{a.tituloForte}</strong> {a.tituloLeve && <span>{a.tituloLeve}</span>}</h1>

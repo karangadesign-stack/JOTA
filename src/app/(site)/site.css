@@ -61,6 +61,32 @@
   .capa-acoes { max-width: 430px; margin-top: 32px; gap: 12px; }
 }
 
+/* Slide de veículos na capa */
+.slide { position: absolute; z-index: 1; left: max(20px, env(safe-area-inset-left)); right: max(20px, env(safe-area-inset-right)); top: calc(max(20px, env(safe-area-inset-top)) + 70px); height: calc(var(--alto) - 80px); max-width: 620px; margin-inline: auto; }
+.slide-trilho { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; background: #17181b; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), calc(100% - 26px) 100%, 0 100%); }
+.slide-trilho::-webkit-scrollbar { display: none; }
+.slide-trilho > a { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; color: #fff; text-decoration: none; }
+.slide-trilho > a:focus-visible { outline-offset: -5px; box-shadow: none; }
+.slide-trilho img { width: 100%; height: 100%; object-fit: cover; }
+.slide .sem-foto svg { width: min(84%, 520px); height: 78%; margin-top: -6%; }
+.slide .sem-foto span { right: auto; left: 14px; }
+.slide-legenda { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 44px 34px 12px 14px; background: linear-gradient(#0a0a0a00, #0a0a0ae6 62%); line-height: 1.25; }
+.slide-legenda > span > * { display: block; } .slide-legenda strong { font-size: 18px; font-weight: 800; } .slide-legenda > span > span { font-size: 14px; color: #d4d8df; }
+.slide-legenda b { flex: none; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.slide-controles { position: absolute; top: 0; right: 0; display: flex; align-items: center; background: #0a0a0ad9; color: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.slide-controles button { width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; color: #fff; }
+.slide-controles button:hover { color: var(--ciano); }
+.slide-seta { display: none !important; }
+.capa[data-slide="true"] { --alto: clamp(270px, 100svh - 420px, 480px); }
+.capa[data-slide="true"] .capa-plano > img:not(.capa-anel) { filter: brightness(.55); }
+@media (min-width: 900px) {
+  .capa[data-slide="true"] .capa-texto { max-width: min(520px, 43vw); }
+  .slide { left: auto; right: max(20px, calc((100vw - 1240px) / 2)); top: 50%; translate: 0 -50%; margin: 0; width: min(48vw, 660px); max-width: none; height: auto; aspect-ratio: 4 / 3; }
+  .slide-trilho { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 66px), calc(100% - 51px) 100%, 0 100%); }
+  .slide-legenda { padding: 70px 66px 22px 24px; } .slide-legenda strong, .slide-legenda b { font-size: 24px; } .slide-legenda > span > span { font-size: 16px; }
+  .slide-seta { display: grid !important; }
+}
+
 /* Cartões */
 .cartao { position: relative; display: flex; flex-direction: column; }
 .cartao-foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--campo); margin-bottom: 16px; }

@@ -41,7 +41,7 @@ export default async function Ajustes({ params }: { params: Promise<{ secao: str
             <Campo nome="boasVindas" rotulo="Saudação" defaultValue={a.boasVindas} largo /><Campo nome="tituloForte" rotulo="Título, parte forte" defaultValue={a.tituloForte} maxLength={40} /><Campo nome="tituloLeve" rotulo="Título, parte leve" defaultValue={a.tituloLeve} maxLength={40} />
             <Area nome="subtitulo" rotulo="Texto de apoio" defaultValue={a.subtitulo} rows={2} maxLength={200} /><Campo nome="botaoCatalogo" rotulo="Botão do catálogo" defaultValue={a.botaoCatalogo} maxLength={30} />
             <Campo nome="aviso" rotulo="Faixa de aviso no topo" defaultValue={a.aviso} maxLength={120} ajuda="Aparece em todas as páginas. Vazio esconde." /></div></fieldset>
-          <fieldset><legend>Foto de capa</legend><p className="ajuda">Sem foto, a capa mostra o desenho do carro com o símbolo da marca.</p><Fotos nome="capa" iniciais={capa} max={1} /></fieldset>
+          <fieldset><legend>Foto de fundo da capa</legend><p className="ajuda">Fica atrás do slide de veículos disponíveis. Sem foto, o fundo mostra o símbolo da marca.</p><Fotos nome="capa" iniciais={capa} max={1} /></fieldset>
           <fieldset><legend>Cores e catálogo</legend><div className="campos">
             <Escolha nome="tema" rotulo="Fundo do site" opcoes={[["claro", "Claro"], ["escuro", "Escuro"]]} defaultValue={a.tema} />
             <Campo nome="corDestaque" rotulo="Cor de destaque" type="color" defaultValue={a.corDestaque} ajuda="A cor oficial da marca é #00E0CF." />
